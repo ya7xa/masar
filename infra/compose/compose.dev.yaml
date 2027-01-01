@@ -1,0 +1,24 @@
+# Local development: ports on localhost only, demo data on, Keycloak in dev mode.
+services:
+  db:
+    ports: ["127.0.0.1:5432:5432"]
+  keycloak:
+    command: ["start-dev", "--import-realm"]
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      KC_HOSTNAME: http://localhost:8080
+  migrate:
+    environment:
+      MASAR_LOAD_DEMO_DATA: "true"
+  api:
+    environment:
+      MASAR_OIDC_ISSUER: http://localhost:8080/realms/masar
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    ports: ["127.0.0.1:3000:3000"]
+
+networks:
+  data:
+    internal: false
+  app:
+    internal: false

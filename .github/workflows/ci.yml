@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: masar
+          POSTGRES_PASSWORD: masar
+          POSTGRES_DB: masar_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U masar" --health-interval 5s --health-retries 20
+    defaults:
+      run: { working-directory: apps/api }
+    env:
+      MASAR_TEST_DATABASE_URL: postgresql+asyncpg://masar:masar@localhost:5432/masar_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { python-version: "3.13" }
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app --ignore-missing-imports
+      - name: Tests on real PostgreSQL (coverage gate 85%)
+        run: uv run pytest --cov --cov-report=term --cov-report=xml
+      - name: Rules engine must be fully covered
+        run: uv run coverage report --include="app/modules/funding/rules.py" --fail-under=100
+      - name: Migrations are in sync with models
+        run: MASAR_DATABASE_URL=$MASAR_TEST_DATABASE_URL uv run alembic check
+      - name: Dependency audit
+        run: uvx pip-audit --strict -r <(uv export --frozen --no-dev --no-hashes)
+      - name: Export OpenAPI
+        run: uv run python -c "import json; from app.main import create_app; print(json.dumps(create_app().openapi(), ensure_ascii=False, indent=2))" > ../../packages/api-client/openapi.json
+      - uses: actions/upload-artifact@v4
+        with: { name: openapi, path: packages/api-client/openapi.json }
+
+  web:
+    runs-on: ubuntu-latest
+    needs: api
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: openapi, path: packages/api-client }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Generated API client matches the API
+        run: pnpm check:api && git diff --exit-code packages/api-client/openapi.json
+      - run: pnpm --filter @masar/web lint
+      - run: pnpm --filter @masar/web typecheck
+      - run: pnpm --filter @masar/web build
+      - run: pnpm audit --prod --audit-level high
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env: { POSTGRES_USER: masar, POSTGRES_PASSWORD: masar, POSTGRES_DB: masar }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U masar" --health-interval 5s --health-retries 20
+    env:
+      MASAR_DATABASE_URL: postgresql+asyncpg://masar:masar@localhost:5432/masar
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { python-version: "3.13" }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - name: API with demo data
+        working-directory: apps/api
+        run: |
+          uv sync --frozen
+          uv run alembic upgrade head
+          uv run python -m seed.load --demo
+          uv run uvicorn app.main:app --port 8000 &
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @masar/web build
+      - run: (cd apps/web && PORT=3000 API_INTERNAL_URL=http://localhost:8000 pnpm start &) && npx wait-on http://localhost:3000/ar
+      - run: pnpm --filter @masar/web exec playwright install --with-deps chromium
+      - name: Journeys in Arabic and English, mobile and desktop, with axe checks
+        run: pnpm --filter @masar/web test:e2e
+      - name: Lighthouse mobile lab check (LCP < 2.5 s, CLS < 0.1)
+        run: |
+          npx @lhci/cli@0.15 autorun --collect.url=http://localhost:3000/ar --collect.url=http://localhost:3000/en/funding \
+            --assert.assertions.largest-contentful-paint="error;maxNumericValue=2500" \
+            --assert.assertions.cumulative-layout-shift="error;maxNumericValue=0.1" \
+            --assert.assertions.total-byte-weight="warn;maxNumericValue=700000"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: apps/web/playwright-report }
+
+  images:
+    runs-on: ubuntu-latest
+    needs: [api, web, e2e, secrets]
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write   # keyless signing
+    strategy:
+      matrix:
+        include:
+          - { name: masar-api, context: apps/api, file: apps/api/Dockerfile }
+          - { name: masar-web, context: ., file: apps/web/Dockerfile }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: true
+          provenance: true
+          sbom: true
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}:${{ github.sha }}
+      - name: Scan image (critical findings block release)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}@${{ steps.build.outputs.digest }}
+          severity: CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+      - uses: sigstore/cosign-installer@v3
+      - run: cosign sign --yes ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}@${{ steps.build.outputs.digest }}
+      - run: echo "${{ matrix.name }} digest ${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

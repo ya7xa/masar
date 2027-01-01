@@ -1,0 +1,11 @@
+{
+  "name": "masar",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @masar/web dev",
+    "build:web": "pnpm --filter @masar/web build",
+    "gen:api": "pnpm --filter @masar/api-client generate",
+    "check:api": "pnpm --filter @masar/api-client check"
+  }
+}

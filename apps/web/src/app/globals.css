@@ -1,0 +1,195 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
+/* Design tokens. Defined once; every component uses these names. */
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f4ede1;
+  --text: #14232a;
+  --muted: #4f5f64;
+  --border: #e3d8c6;
+  --primary: #0b4f5c;
+  --primary-hover: #083e48;
+  --primary-soft: #e3f0f2;
+  --on-primary: #ffffff;
+  --accent: #a8492a;
+  --accent-soft: #fbece5;
+  --gold: #c98a3a;
+  --focus: #c2410c;
+  --likely: #1e6b45;
+  --likely-bg: #e4f2ea;
+  --possible: #7c5200;
+  --possible-bg: #fcf0d6;
+  --unlikely: #4a5558;
+  --unlikely-bg: #eceff0;
+  --radius: 14px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d171b;
+    --surface: #132228;
+    --surface-2: #1a2c33;
+    --text: #e8eef0;
+    --muted: #a9b8bd;
+    --border: #2a3e46;
+    --primary: #6cc4d1;
+    --primary-hover: #8fd4de;
+    --primary-soft: #16343b;
+    --on-primary: #06262c;
+    --accent: #f0a282;
+    --accent-soft: #3a2119;
+    --gold: #e0b270;
+    --focus: #fdba74;
+    --likely: #7fd3a3;
+    --likely-bg: #14321f;
+    --possible: #f2c76b;
+    --possible-bg: #3a2c0c;
+    --unlikely: #b8c3c6;
+    --unlikely-bg: #222e32;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-likely: var(--likely);
+  --color-likely-bg: var(--likely-bg);
+  --color-possible: var(--possible);
+  --color-possible-bg: var(--possible-bg);
+  --color-unlikely: var(--unlikely);
+  --color-unlikely-bg: var(--unlikely-bg);
+  --radius-card: var(--radius);
+  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+:lang(ar) body {
+  line-height: 1.85;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.pattern-bg {
+  background-image: url("/pattern.svg");
+  background-size: 48px 48px;
+}
+
+/* Arabic-Indic numerals are not forced; amounts use Latin digits, as on Omani government sites. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-masar h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-block: 1.75rem 0.5rem;
+}
+.prose-masar p {
+  margin-block: 0.75rem;
+}
+.prose-masar ul,
+.prose-masar ol {
+  margin-block: 0.75rem;
+  padding-inline-start: 1.5rem;
+}
+.prose-masar ul {
+  list-style: disc;
+}
+.prose-masar ol {
+  list-style: decimal;
+}
+.prose-masar li {
+  margin-block: 0.35rem;
+}
+.prose-masar strong {
+  font-weight: 700;
+}
+
+progress.masar-progress {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+progress.masar-progress::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+progress.masar-progress::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 999px;
+}
+progress.masar-progress::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  details {
+    display: block;
+  }
+  details > :not(summary) {
+    display: block !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+}

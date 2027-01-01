@@ -1,0 +1,115 @@
+# Base stack. Use with an override:
+#   dev:  docker compose -f compose.yaml -f compose.dev.yaml up --build
+#   prod: docker compose -f compose.yaml -f compose.prod.yaml up -d
+name: masar
+
+x-api-env: &api-env
+  MASAR_ENVIRONMENT: ${MASAR_ENVIRONMENT:-development}
+  MASAR_DATABASE_URL: postgresql+asyncpg://masar_app:${MASAR_APP_PASSWORD:?set in .env}@db:5432/masar
+  MASAR_OIDC_ISSUER: ${MASAR_OIDC_ISSUER:-}
+  MASAR_OIDC_JWKS_URL: http://keycloak:8080/realms/masar/protocol/openid-connect/certs
+  MASAR_OIDC_AUDIENCE: masar-api
+  MASAR_VALKEY_URL: redis://valkey:6379/0
+  MASAR_SMTP_HOST: ${MASAR_SMTP_HOST:-}
+  MASAR_SMTP_USER: ${MASAR_SMTP_USER:-}
+  MASAR_SMTP_PASSWORD: ${MASAR_SMTP_PASSWORD:-}
+  MASAR_MAIL_FROM: ${MASAR_MAIL_FROM:-no-reply@example.invalid}
+
+services:
+  db:
+    build: ../postgres
+    environment:
+      POSTGRES_DB: masar
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      MASAR_OWNER_PASSWORD: ${MASAR_OWNER_PASSWORD:?set in .env}
+      MASAR_APP_PASSWORD: ${MASAR_APP_PASSWORD:?set in .env}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d masar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [data]
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 10
+    networks: [data]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set in .env}
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - ../keycloak/realm-masar.json:/opt/keycloak/data/import/realm-masar.json:ro
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [data, edge]
+
+  migrate:
+    build: ../../apps/api
+    command: ["sh", "-c", "alembic upgrade head && python -m app.ops.grants && python -m seed.load"]
+    environment:
+      <<: *api-env
+      MASAR_DATABASE_URL: postgresql+asyncpg://masar_owner:${MASAR_OWNER_PASSWORD}@db:5432/masar
+      MASAR_MIGRATIONS_DATABASE_URL: postgresql+asyncpg://masar_owner:${MASAR_OWNER_PASSWORD}@db:5432/masar
+      MASAR_APP_DB_ROLE: masar_app
+      MASAR_LOAD_DEMO_DATA: ${MASAR_LOAD_DEMO_DATA:-false}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+    networks: [data]
+
+  api:
+    build: ../../apps/api
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    networks: [data, app]
+
+  worker:
+    build: ../../apps/api
+    command: ["python", "-m", "app.worker"]
+    environment: *api-env
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [data]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [app, edge]
+
+volumes:
+  pgdata:
+
+networks:
+  data:
+    internal: true
+  app:
+    internal: true
+  edge:

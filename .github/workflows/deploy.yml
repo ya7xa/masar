@@ -1,0 +1,33 @@
+name: Deploy
+
+# Manual, by digest. The server script checks health and rolls back on failure.
+on:
+  workflow_dispatch:
+    inputs:
+      api_digest: { description: "sha256:… of masar-api", required: true }
+      web_digest: { description: "sha256:… of masar-web", required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production   # requires a reviewer's approval in GitHub
+    steps:
+      - uses: sigstore/cosign-installer@v3
+      - name: Verify signatures before deploying
+        run: |
+          for pair in "masar-api@${{ inputs.api_digest }}" "masar-web@${{ inputs.web_digest }}"; do
+            cosign verify "ghcr.io/${{ github.repository_owner }}/$pair" \
+              --certificate-identity-regexp "https://github.com/${{ github.repository }}/" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          done
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/null key && printf '%s' "$SSH_KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new "deploy@$HOST" \
+            "/opt/masar/infra/deploy/deploy.sh '${{ inputs.api_digest }}' '${{ inputs.web_digest }}'"

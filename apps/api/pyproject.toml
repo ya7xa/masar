@@ -1,0 +1,59 @@
+[project]
+name = "masar-api"
+version = "0.1.0"
+description = "Masar API: guided plans and funding matches for small businesses in Oman"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.170,<0.171",
+  "uvicorn[standard]>=0.40",
+  "pydantic>=2.12,<3",
+  "pydantic-settings>=2.11",
+  "sqlalchemy[asyncio]>=2.1,<2.2",
+  "asyncpg>=0.31",
+  "alembic>=1.17",
+  "pyjwt[crypto]>=2.10",
+  "httpx>=0.28",
+  "redis>=6.4",
+  "prometheus-client>=0.23",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.4",
+  "pytest-asyncio>=1.2",
+  "pytest-cov>=7.0",
+  "ruff>=0.14",
+  "mypy>=1.18",
+  "cryptography>=46",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S101", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"seed/**" = ["E501"]
+"migrations/**" = ["E501", "I001", "UP"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+concurrency = ["greenlet", "thread"]
+omit = ["app/worker.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

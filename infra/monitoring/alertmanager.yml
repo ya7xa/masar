@@ -1,0 +1,13 @@
+route:
+  receiver: ops-email
+  group_by: [alertname]
+  routes:
+    - matchers: [severity="page"]
+      receiver: ops-email
+      repeat_interval: 1h
+receivers:
+  - name: ops-email
+    email_configs:
+      - to: ops@example.invalid          # CHANGE ME
+        from: alerts@example.invalid
+        smarthost: smtp.example.invalid:587

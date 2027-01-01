@@ -1,0 +1,15 @@
+{
+  "name": "@masar/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "generate": "openapi-typescript ./openapi.json -o ./src/schema.d.ts",
+    "check": "openapi-typescript ./openapi.json -o ./src/.schema.check.d.ts && diff -q ./src/schema.d.ts ./src/.schema.check.d.ts && rm ./src/.schema.check.d.ts"
+  },
+  "dependencies": { "openapi-fetch": "^0.17.0" },
+  "devDependencies": { "openapi-typescript": "^7.13.0", "typescript": "5.9.3" }
+}

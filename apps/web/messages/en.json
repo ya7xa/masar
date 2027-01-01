@@ -1,0 +1,325 @@
+{
+  "common": {
+    "siteName": "Masar",
+    "tagline": "Your path to starting and growing a business in Oman",
+    "independent": "Independent platform, not a government website.",
+    "independentLong": "Masar is an independent platform. It is not a government website and is not endorsed by any government body. Official applications happen on each authority's own service.",
+    "skipToContent": "Skip to main content",
+    "nav": {
+      "start": "Start",
+      "funding": "Funding",
+      "guide": "Guide",
+      "help": "Get help",
+      "tools": "Calculators",
+      "about": "About"
+    },
+    "menu": "Menu",
+    "switchLanguage": "العربية",
+    "switchLanguageLabel": "Switch to Arabic",
+    "searchLabel": "Search Masar",
+    "searchPlaceholder": "Search, e.g. Riyada card",
+    "search": "Search",
+    "officialService": "Go to the official service",
+    "opensNewTab": "(opens in a new tab)",
+    "sources": "Sources",
+    "officialSource": "Official",
+    "accessed": "checked {date}",
+    "lastVerified": "Last checked {date}",
+    "needsVerification": "Still being verified",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip this question",
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "tryAgain": "Try again",
+    "notAdvice": "General information, not financial or legal advice.",
+    "footerRights": "© {year} Masar",
+    "footerSources": "Every fact on Masar links to its source and shows when it was last checked.",
+    "privacy": "Privacy",
+    "responsibleBody": "Responsible body",
+    "decidedBy": "Decided by {name}"
+  },
+  "home": {
+    "title": "What do you want to do with your business?",
+    "lead": "Answer a few short questions and get a step-by-step plan: what to do next, where to do it, and which funding you may qualify for.",
+    "cta": "Build my plan",
+    "ctaNote": "About 2 minutes. No account needed.",
+    "routes": {
+      "start": {
+        "title": "Start a business",
+        "body": "From your digital ID to your commercial registration."
+      },
+      "fund": {
+        "title": "Find funding",
+        "body": "Loans, insurance, investment and support, with reasons."
+      },
+      "manage": {
+        "title": "Run your business",
+        "body": "Licences, the Riyada card, data protection and advice."
+      },
+      "help": {
+        "title": "Get help",
+        "body": "National bodies and in-person support near you."
+      }
+    },
+    "howTitle": "How Masar works",
+    "how": {
+      "one": {
+        "title": "Tell us about your business",
+        "body": "Skip anything you are not sure about."
+      },
+      "two": {
+        "title": "Get your plan",
+        "body": "Steps in the right order, each with the official link."
+      },
+      "three": {
+        "title": "Act with confidence",
+        "body": "Every fact shows its source and when we checked it."
+      }
+    },
+    "trustTitle": "Built to be trusted",
+    "trust": {
+      "sources": "Sourced facts only. If we cannot confirm something, we say so.",
+      "independent": "Independent. We prepare you, then send you to the official service.",
+      "private": "Private by default. Your answers stay in your browser."
+    }
+  },
+  "start": {
+    "title": "Build your plan",
+    "progress": "Question {current} of {total}",
+    "why": "Why we ask",
+    "finish": "See my plan",
+    "privacy": "Your answers are saved only in this browser.",
+    "yes": "Yes",
+    "no": "No",
+    "notSure": "Not sure",
+    "q": {
+      "stage": {
+        "label": "Where is your business today?",
+        "why": "Different stages need different steps. An idea needs registration; a growing business may need investment.",
+        "idea": "Just an idea",
+        "starting": "Starting now",
+        "operating": "Already trading",
+        "growing": "Growing fast"
+      },
+      "owner_status": {
+        "label": "Which describes you?",
+        "why": "Some services and programmes are for Omani citizens, and foreign investors follow a different registration route.",
+        "omani": "Omani citizen",
+        "resident": "Resident in Oman",
+        "foreign_investor": "Foreign investor"
+      },
+      "governorate": {
+        "label": "Which governorate will you work in?",
+        "why": "We use it to show help near you.",
+        "placeholder": "Choose a governorate"
+      },
+      "sector": {
+        "label": "What kind of business is it?",
+        "why": "Some programmes focus on particular sectors.",
+        "placeholder": "Choose a sector"
+      },
+      "has_cr": {
+        "label": "Do you already have a commercial registration (CR)?",
+        "why": "If you do, we skip the registration steps."
+      },
+      "has_riyada_card": {
+        "label": "Does your business hold the Riyada Entrepreneurship Card?",
+        "why": "Some benefits, such as Riyada Plus, are only for card holders."
+      },
+      "full_time": {
+        "label": "Do you work on the business full time?",
+        "why": "Riyada card holders are owners who run their business full time."
+      },
+      "funding": {
+        "label": "Do you need funding?",
+        "why": "We compare your need with each programme's limits and purpose.",
+        "purpose": "What for?",
+        "amount": "About how much? (Omani rials, optional)",
+        "amountHint": "A rough figure is fine.",
+        "purposes": {
+          "none": "I don't need funding",
+          "start": "To start the business",
+          "working_capital": "Day-to-day costs (working capital)",
+          "equipment": "Equipment",
+          "expansion": "Expansion",
+          "contract": "A contract or tender",
+          "export": "Exporting or selling on credit"
+        }
+      }
+    }
+  },
+  "plan": {
+    "title": "Your plan",
+    "lead": "{count, plural, one {# step} other {# steps}}, in the order that usually works best. Tick them off as you go.",
+    "empty": "You have not answered the questions yet.",
+    "emptyCta": "Build my plan",
+    "editAnswers": "Change my answers",
+    "print": "Print or save as PDF",
+    "privacy": "This plan is stored only in this browser. Clearing your browser data removes it.",
+    "purpose": "Why it matters",
+    "how": "How to do it",
+    "documents": "What to prepare",
+    "cost": "Cost",
+    "duration": "Time",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "markDone": "Mark as done",
+    "done": "Done",
+    "progress": "{done} of {total} done",
+    "openFunding": "Open the funding finder",
+    "fundingTitle": "Funding you may qualify for",
+    "fundingLead": "Based on your answers. The provider always makes the final decision.",
+    "fundingNone": "No programmes match your answers yet. Try the funding finder to explore all of them.",
+    "seeAllFunding": "See all funding and the reasons",
+    "stages": {
+      "plan": "Prepare",
+      "launch": "Launch",
+      "manage": "Run",
+      "grow": "Grow"
+    }
+  },
+  "funding": {
+    "title": "Funding finder",
+    "lead": "See which programmes may suit you, and exactly why. We never say you are eligible: only the provider can decide.",
+    "filters": "Filters",
+    "kind": "Type",
+    "allKinds": "All types",
+    "purpose": "Purpose",
+    "anyPurpose": "Any purpose",
+    "amount": "Amount needed (OMR)",
+    "islamicOnly": "Islamic finance only",
+    "hideUnlikely": "Hide unlikely matches",
+    "usingAnswers": "Using your answers from the guided start.",
+    "noAnswers": "Answer the guided questions for more accurate matches.",
+    "results": "{count, plural, =0 {No programmes} one {# programme} other {# programmes}}",
+    "noResults": "No programmes match these filters.",
+    "clearFilters": "Clear filters",
+    "outcome": {
+      "likely": "Likely",
+      "possible": "Possible",
+      "unlikely": "Unlikely"
+    },
+    "outcomeHelp": {
+      "likely": "You meet every condition we know of.",
+      "possible": "Nothing rules you out, but some information is missing or not yet verified.",
+      "unlikely": "At least one condition is not met."
+    },
+    "passed": "Why it may fit",
+    "failed": "Why it may not fit",
+    "missing": "We need to know",
+    "details": "Details and sources",
+    "upTo": "Up to {amount}",
+    "range": "{min} to {max}",
+    "islamic": "Islamic option",
+    "islamicYes": "Available",
+    "islamicNo": "Not offered",
+    "islamicUnknown": "Not confirmed",
+    "howToApply": "How to apply",
+    "about": "About this programme",
+    "amountLabel": "Amount"
+  },
+  "kinds": {
+    "loan": "Loan",
+    "grant": "Grant",
+    "equity": "Investment",
+    "guarantee": "Guarantee",
+    "insurance": "Insurance",
+    "crowdfunding": "Crowdfunding",
+    "support": "Support scheme"
+  },
+  "guide": {
+    "title": "Business guide",
+    "lead": "Short, sourced answers to the questions owners ask most.",
+    "categories": {
+      "plan": "Plan",
+      "launch": "Launch",
+      "manage": "Manage",
+      "grow": "Grow"
+    },
+    "read": "Read",
+    "related": "Related steps",
+    "relatedFunding": "Related funding"
+  },
+  "help": {
+    "title": "Get help",
+    "lead": "National bodies that support businesses, and centres near you.",
+    "governorate": "Governorate",
+    "allGovernorates": "All governorates",
+    "filter": "Show",
+    "bodies": "National bodies",
+    "centres": "Centres near you",
+    "noCentres": "We have not verified any centres in this area yet. The national bodies above can help you wherever you are.",
+    "demo": "Example data",
+    "website": "Website",
+    "websitePending": "Official website being verified",
+    "phone": "Phone"
+  },
+  "tools": {
+    "title": "Calculators",
+    "lead": "Quick estimates that run in your browser. Nothing you type is sent anywhere.",
+    "loan": {
+      "title": "Loan repayment",
+      "amount": "Loan amount (OMR)",
+      "rate": "Annual profit or interest rate (%)",
+      "years": "Term (years)",
+      "monthly": "Monthly payment",
+      "total": "Total repaid",
+      "cost": "Total cost of finance",
+      "formula": "Uses the standard fixed-payment formula: payment = P × r ÷ (1 − (1 + r)^−n), where r is the monthly rate and n the number of months. Your provider's figures may differ because of fees and how profit is calculated."
+    },
+    "startup": {
+      "title": "Startup costs",
+      "item": "Item",
+      "cost": "Cost (OMR)",
+      "add": "Add item",
+      "remove": "Remove",
+      "buffer": "Safety buffer (%)",
+      "total": "Total including buffer",
+      "defaults": [
+        "Registration and licences",
+        "Rent deposit",
+        "Equipment",
+        "First stock",
+        "Marketing"
+      ],
+      "formula": "Adds up your items, then adds the buffer for costs you have not thought of yet."
+    },
+    "breakeven": {
+      "title": "Break-even point",
+      "fixed": "Fixed costs per month (OMR)",
+      "price": "Price per unit (OMR)",
+      "variable": "Variable cost per unit (OMR)",
+      "units": "Units to sell each month",
+      "revenue": "Monthly sales needed",
+      "impossible": "Your price must be higher than your variable cost per unit.",
+      "formula": "Break-even units = fixed costs ÷ (price − variable cost per unit)."
+    }
+  },
+  "search": {
+    "title": "Search",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}} for “{q}”",
+    "none": "Nothing matched. Try fewer words, or build your plan instead.",
+    "types": {
+      "programme": "Funding",
+      "article": "Guide",
+      "step": "Plan step"
+    }
+  },
+  "about": {
+    "title": "About Masar",
+    "independenceTitle": "An independent platform",
+    "sourcesTitle": "How we handle facts",
+    "sources": "Every fee, limit, rule and contact on Masar comes from a named source, with the date we last checked it. When we cannot confirm something, we mark it as still being verified instead of guessing. Content is reviewed by a second person before it is published.",
+    "privacyTitle": "Your privacy",
+    "privacy": "You can use the guided start, your plan and the funding finder without an account. Your answers stay in your browser. The calculators never send what you type. We do not ask for your civil ID number.",
+    "adviceTitle": "Not advice",
+    "advice": "Masar gives general information to help you prepare. It is not financial or legal advice, and it never decides eligibility. Each provider makes its own decision.",
+    "feedbackTitle": "Spotted a mistake?",
+    "feedback": "Tell us which page and what is wrong, and include the official source if you have one."
+  },
+  "notFound": {
+    "title": "We could not find that page",
+    "body": "The link may be old. Try search, or build your plan.",
+    "home": "Go to the home page"
+  }
+}

@@ -1,0 +1,41 @@
+{
+	email {$ACME_EMAIL:ops@example.invalid}
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$SITE_DOMAIN} {
+	import common
+	# Only the web app is public. The API, its /metrics and the database stay private;
+	# the browser reaches /api/v1 through the web app's server.
+	@grafana path /grafana /grafana/*
+	handle @grafana {
+		reverse_proxy grafana:3000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+{$AUTH_DOMAIN} {
+	import common
+	# Keycloak's admin console is never exposed publicly. Use an SSH tunnel (runbook).
+	@admin path /admin /admin/*
+	respond @admin 404
+	reverse_proxy keycloak:8080
+}

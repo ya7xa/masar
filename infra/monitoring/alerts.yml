@@ -1,0 +1,50 @@
+# Every alert links to its runbook section in docs/runbooks/alerts.md.
+groups:
+  - name: masar
+    rules:
+      - alert: SiteDown
+        expr: probe_success{job="site"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "Public site not reachable", runbook: "docs/runbooks/alerts.md#sitedown" }
+      - alert: HighErrorRate
+        expr: sum(rate(masar_http_requests_total{status=~"5.."}[5m])) / sum(rate(masar_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "More than 2% of API requests fail", runbook: "docs/runbooks/alerts.md#higherrorrate" }
+      - alert: SlowApi
+        expr: histogram_quantile(0.95, sum by (le) (rate(masar_http_request_seconds_bucket[5m]))) > 0.3
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "API p95 latency above 300 ms", runbook: "docs/runbooks/alerts.md#slowapi" }
+      - alert: DiskFilling
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.15
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "Less than 15% disk left", runbook: "docs/runbooks/alerts.md#diskfilling" }
+      - alert: CertificateExpiring
+        expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
+        labels: { severity: ticket }
+        annotations: { summary: "TLS certificate expires within 14 days", runbook: "docs/runbooks/alerts.md#certificateexpiring" }
+      - alert: BackupMissing
+        expr: time() - masar_backup_last_success_timestamp > 26 * 3600
+        labels: { severity: page }
+        annotations: { summary: "No successful full backup in 26 hours", runbook: "docs/runbooks/alerts.md#backupmissing" }
+      - alert: WalArchivingFailing
+        expr: rate(pg_stat_archiver_failed_count[15m]) > 0
+        for: 15m
+        labels: { severity: page }
+        annotations: { summary: "WAL archiving is failing: recovery point objective at risk", runbook: "docs/runbooks/alerts.md#walarchivingfailing" }
+      - alert: WorkerStalled
+        expr: time() - masar_worker_last_tick_timestamp > 600
+        labels: { severity: page }
+        annotations: { summary: "Background worker has not completed a cycle in 10 minutes", runbook: "docs/runbooks/alerts.md#workerstalled" }
+      - alert: NotificationsFailing
+        expr: masar_worker_failed_notifications > 0
+        for: 30m
+        labels: { severity: ticket }
+        annotations: { summary: "Reminder emails are failing", runbook: "docs/runbooks/alerts.md#notificationsfailing" }
+      - alert: UnmatchedRequests
+        expr: increase(masar_http_requests_total{route="unmatched"}[1h]) > 1000
+        labels: { severity: ticket }
+        annotations: { summary: "Unusual volume of unmatched requests (scanning?)", runbook: "docs/runbooks/alerts.md#unmatchedrequests" }
